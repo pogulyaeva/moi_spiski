@@ -1,0 +1,2934 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой Каталог Списков</title>
+    <style>
+        /* ==========================================================================
+           Цветовые переменные и оформление (Светлая и Тёмная темы)
+           Палитра в стиле скриншотов: глубокий тёмно-синий сланец + тёплое золото
+           Полностью автономные стили без зависимости от интернета
+           ========================================================================== */
+        :root {
+            /* Светлая тема — мягкая тёплая пара к тёмной золотисто-сланцевой палитре */
+            --bg-app: #f4f2ed;
+            --bg-sidebar: #eae6dd;
+            --bg-surface: #ffffff;
+            --bg-surface-hover: #f7f5f0;
+            --bg-input: #ffffff;
+            --bg-badge: #edeae2;
+            --bg-callout: #f6f2e9;
+
+            --text-main: #18212b;
+            --text-secondary: #4e5b68;
+            --text-muted: #7c8894;
+
+            --border-color: #dcd6ca;
+            --border-strong: #c4bba9;
+
+            /* Тёплый песочно-золотистый акцент */
+            --accent: #d4a660;
+            --accent-hover: #c5954b;
+            --accent-on: #181c22;
+            --accent-soft: rgba(212, 166, 96, 0.18);
+            --accent-text: #8a6022;
+
+            --danger: #c94646;
+            --danger-soft: rgba(201, 70, 70, 0.12);
+            --success: #2a8559;
+            --success-soft: rgba(42, 133, 89, 0.13);
+            --warning: #b8741a;
+            --warning-soft: rgba(184, 116, 26, 0.14);
+
+            --shadow-sm: 0 1px 3px rgba(15, 23, 32, 0.05);
+            --shadow-md: 0 4px 14px rgba(15, 23, 32, 0.08);
+            --shadow-lg: 0 12px 32px rgba(15, 23, 32, 0.16);
+
+            --radius-sm: 8px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+
+            --sidebar-width: 280px;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            /* Тёмная тема — точно по цветовой палитре скриншотов */
+            --bg-app: #0f1720;
+            --bg-sidebar: #131d27;
+            --bg-surface: #17232f;
+            --bg-surface-hover: #1e2e3d;
+            --bg-input: #111b25;
+            --bg-badge: #1e2f3d;
+            --bg-callout: #1c2d3a;
+
+            --text-main: #eef2f6;
+            --text-secondary: #b4c1ce;
+            --text-muted: #7f8f9f;
+
+            --border-color: #263646;
+            --border-strong: #394e63;
+
+            /* Фирменный песочно-золотистый акцент со скриншотов */
+            --accent: #dfb676;
+            --accent-hover: #eac58c;
+            --accent-on: #141a22;
+            --accent-soft: rgba(223, 182, 118, 0.16);
+            --accent-text: #dfb676;
+
+            --danger: #e86b6b;
+            --danger-soft: rgba(232, 107, 107, 0.16);
+            --success: #4ec48a;
+            --success-soft: rgba(78, 196, 138, 0.15);
+            --warning: #e5a94c;
+            --warning-soft: rgba(229, 169, 76, 0.16);
+
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Базовый сброс и типографика */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-sans);
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            font-size: 15px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+        }
+
+        a {
+            color: var(--accent-text);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* ==========================================================================
+           Основная сетка приложения
+           ========================================================================== */
+        .app-layout {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        /* Боковая панель каталога */
+        .sidebar {
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: transform 0.25s ease;
+            z-index: 40;
+        }
+
+        .sidebar-header {
+            padding: 18px 16px 14px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .app-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: -0.01em;
+        }
+
+        .app-brand-logo {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background: var(--accent);
+            color: var(--accent-on);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            padding: 14px 16px 6px;
+        }
+
+        .lists-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 11px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            color: var(--text-main);
+        }
+
+        .nav-item:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border-color);
+        }
+
+        .nav-item.active {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: var(--accent-on);
+            font-weight: 700;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-item-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .nav-item-icon {
+            font-size: 17px;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .nav-item-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 14px;
+        }
+
+        .nav-item-count {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: rgba(128, 128, 128, 0.14);
+            padding: 1px 7px;
+            border-radius: 99px;
+            flex-shrink: 0;
+        }
+
+        .nav-item.active .nav-item-count {
+            background: rgba(20, 26, 34, 0.16);
+            color: var(--accent-on);
+        }
+
+        .sidebar-footer {
+            padding: 12px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .footer-tools-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .footer-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .save-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .save-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--success);
+        }
+
+        /* Основная рабочая область */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Верхняя шапка списка */
+        .topbar {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: var(--bg-app);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 7px 10px;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .list-header-info {
+            min-width: 0;
+        }
+
+        .list-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .list-title-row h1 {
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .list-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Панель инструментов (поиск, фильтры, виды, статистика) */
+        .toolbar {
+            padding: 12px 24px;
+            background-color: var(--bg-app);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+            max-width: 360px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px 8px 34px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-surface);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .toolbar-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .select-control {
+            padding: 7px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-surface);
+            font-size: 13px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .select-control:focus {
+            border-color: var(--accent);
+        }
+
+        .checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+        }
+
+        .view-switcher {
+            display: inline-flex;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+        }
+
+        .view-btn {
+            border: none;
+            background: transparent;
+            padding: 5px 10px;
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.15s;
+        }
+
+        .view-btn.active {
+            background: var(--accent-soft);
+            color: var(--accent-text);
+            font-weight: 600;
+        }
+
+        /* Чипы быстрой фильтрации и статистика */
+        .filters-and-stats {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-right: 2px;
+        }
+
+        .chip {
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            padding: 4px 11px;
+            border-radius: 99px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .chip:hover {
+            border-color: var(--border-strong);
+        }
+
+        .chip.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--accent-on);
+            font-weight: 700;
+        }
+
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .stats-bar strong {
+            color: var(--text-main);
+        }
+
+        /* ==========================================================================
+           Область контента (Таблица и Карточки)
+           ========================================================================== */
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px 40px;
+        }
+
+        /* Табличный вид */
+        .table-container {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+        }
+
+        table.items-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .items-table th {
+            background: var(--bg-surface-hover);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .items-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .items-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .items-table tbody tr {
+            transition: background-color 0.12s;
+        }
+
+        .items-table tbody tr:hover {
+            background-color: var(--bg-surface-hover);
+        }
+
+        .items-table tbody tr.is-done {
+            opacity: 0.62;
+        }
+
+        .items-table tbody tr.is-done .item-main-title {
+            text-decoration: line-through;
+        }
+
+        .col-check {
+            width: 40px;
+            text-align: center;
+        }
+
+        .col-actions {
+            width: 86px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .item-main-title {
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .item-main-title:hover {
+            color: var(--accent-text);
+        }
+
+        .cell-multiline {
+            max-width: 280px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Карточный вид */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 14px;
+        }
+
+        .item-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .item-card:hover {
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-md);
+        }
+
+        .item-card.is-done {
+            opacity: 0.65;
+        }
+
+        .item-card.is-done .card-title {
+            text-decoration: line-through;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .card-header-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.35;
+            cursor: pointer;
+            word-break: break-word;
+        }
+
+        .card-title:hover {
+            color: var(--accent-text);
+        }
+
+        .card-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+        }
+
+        .card-field-row {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 13px;
+        }
+
+        .card-field-row.inline-row {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-field-label {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .card-field-value {
+            color: var(--text-main);
+            word-break: break-word;
+        }
+
+        .card-note-text {
+            white-space: pre-wrap;
+            color: var(--text-secondary);
+            background: var(--bg-callout);
+            border-left: 3px solid var(--accent);
+            padding: 9px 11px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        /* ==========================================================================
+           Визуальные элементы полей (бейджи, рейтинг, прогресс, чекбокс)
+           ========================================================================== */
+        .custom-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--accent);
+            margin-top: 2px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-badge);
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .badge-accent { background: var(--accent-soft); color: var(--accent-text); }
+        .badge-success { background: var(--success-soft); color: var(--success); }
+        .badge-warning { background: var(--warning-soft); color: var(--warning); }
+        .badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+        .rating-display {
+            color: var(--accent);
+            letter-spacing: 1px;
+            font-size: 15px;
+            white-space: nowrap;
+        }
+
+        .rating-empty {
+            color: var(--border-strong);
+        }
+
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 110px;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 99px;
+            transition: width 0.25s ease;
+        }
+
+        .progress-fill.complete {
+            background: var(--success);
+        }
+
+        .progress-text {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            min-width: 34px;
+            text-align: right;
+        }
+
+        .date-pill {
+            font-size: 13px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .date-pill.overdue {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        /* ==========================================================================
+           Кнопки
+           ========================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: var(--accent-on);
+            border-color: var(--accent);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-surface);
+            border-color: var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border-strong);
+        }
+
+        /* Кнопка переключения светлой и тёмной темы */
+        .btn-theme-toggle {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-theme-toggle:hover {
+            border-color: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .btn-ghost {
+            background-color: transparent;
+            color: var(--text-secondary);
+        }
+
+        .btn-ghost:hover {
+            background-color: rgba(128, 128, 128, 0.12);
+            color: var(--text-main);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-soft);
+            color: var(--danger);
+            border-color: transparent;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger);
+            color: #ffffff;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 13px;
+        }
+
+        .btn-icon {
+            padding: 6px;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .btn-icon:hover {
+            background: rgba(128, 128, 128, 0.14);
+            color: var(--text-main);
+        }
+
+        .btn-icon.danger:hover {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* Пустое состояние */
+        .empty-state {
+            text-align: center;
+            padding: 56px 20px;
+            background: var(--bg-surface);
+            border: 1px dashed var(--border-strong);
+            border-radius: var(--radius-lg);
+            max-width: 520px;
+            margin: 24px auto;
+        }
+
+        .empty-state-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        /* ==========================================================================
+           Модальные окна и формы
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 14, 20, 0.62);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-window {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 580px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            animation: modalFadeIn 0.16s ease-out;
+        }
+
+        .modal-window.modal-wide {
+            max-width: 720px;
+        }
+
+        .modal-window.modal-small {
+            max-width: 430px;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .modal-footer {
+            padding: 14px 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .modal-footer-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-input);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .form-textarea {
+            min-height: 86px;
+            resize: vertical;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            gap: 12px;
+        }
+
+        /* Выбор иконки-эмодзи */
+        .emoji-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 4px;
+        }
+
+        .emoji-option {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-app);
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emoji-option:hover, .emoji-option.selected {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        /* Интерактивный рейтинг звёздами в форме */
+        .star-input {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--border-strong);
+            padding: 0 2px;
+            line-height: 1;
+            transition: transform 0.1s;
+        }
+
+        .star-btn:hover {
+            transform: scale(1.15);
+        }
+
+        .star-btn.active {
+            color: var(--accent);
+        }
+
+        /* Ползунок прогресса в форме */
+        .range-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .range-input-wrap input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .range-value-badge {
+            min-width: 46px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 3px 8px;
+            border-radius: var(--radius-sm);
+            background: var(--accent-soft);
+            color: var(--accent-text);
+        }
+
+        /* Конструктор полей структуры списка */
+        .schema-section {
+            border-top: 1px solid var(--border-color);
+            padding-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .schema-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .schema-header h3 {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .schema-fields-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .schema-field-card {
+            background: var(--bg-app);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .schema-field-top {
+            display: grid;
+            grid-template-columns: 1fr 185px auto;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .schema-field-controls {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        /* Всплывающее уведомление (Тост) */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 200;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: var(--text-main);
+            color: var(--bg-surface);
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: var(--shadow-md);
+            animation: toastIn 0.2s ease-out;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Блок справки */
+        .help-list {
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .help-box {
+            background: var(--bg-callout);
+            border-left: 3px solid var(--accent);
+            color: var(--text-main);
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+        }
+
+        /* Затемнение для мобильного меню */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 14, 20, 0.55);
+            z-index: 30;
+        }
+
+        .sidebar-overlay.open {
+            display: block;
+        }
+
+        /* ==========================================================================
+           Адаптивность для планшетов и смартфонов
+           ========================================================================== */
+        @media (max-width: 860px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                transform: translateX(-100%);
+                box-shadow: var(--shadow-lg);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .mobile-menu-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .topbar {
+                padding: 14px 16px;
+            }
+
+            .toolbar {
+                padding: 10px 16px;
+            }
+
+            .content-scroll {
+                padding: 14px 16px 32px;
+            }
+
+            .schema-field-top {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Затемнение фона при открытии бокового меню на мобильном экране -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <div class="app-layout">
+        <!-- ==================================================================
+             БОКОВАЯ ПАНЕЛЬ КАТАЛОГА СПИСКОВ
+             ================================================================== -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="app-brand">
+                    <div class="app-brand-logo">🗂️</div>
+                    <span>Мой Каталог</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section-title">Мои списки</div>
+
+            <!-- Динамическая навигация по спискам -->
+            <nav id="listsNav" class="lists-nav"></nav>
+
+            <div class="sidebar-footer">
+                <button id="createListBtn" class="btn btn-primary btn-full" type="button">
+                    + Создать новый список
+                </button>
+
+                <div class="footer-tools-row">
+                    <button id="exportBtn" class="btn btn-secondary btn-sm" type="button" title="Сохранить все списки в файл на компьютер">
+                        💾 Сохранить
+                    </button>
+                    <button id="importBtn" class="btn btn-secondary btn-sm" type="button" title="Загрузить списки из сохранённого файла">
+                        📂 Загрузить
+                    </button>
+                    <input id="importFileInput" type="file" accept=".json" style="display:none;">
+                </div>
+
+                <div class="footer-meta-row">
+                    <span class="save-indicator" id="saveStatusText">
+                        <span class="save-dot"></span> Сохранено локально
+                    </span>
+                    <button id="helpBtn" class="btn-icon" type="button" title="Как пользоваться и хранить данные">❓</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==================================================================
+             ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ
+             ================================================================== -->
+        <main class="main-area">
+            <!-- Шапка активного списка -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Открыть меню списков">☰</button>
+                    <div class="list-header-info">
+                        <div class="list-title-row">
+                            <span id="activeListIcon" style="font-size: 22px;"></span>
+                            <h1 id="activeListName">Загрузка...</h1>
+                        </div>
+                        <div id="activeListDesc" class="list-description"></div>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <button id="themeToggleBtn" class="btn btn-theme-toggle btn-sm" type="button" title="Переключить между светлой и тёмной темой" aria-label="Сменить тему">
+                        ☀️ Светлая тема
+                    </button>
+                    <button id="editSchemaBtn" class="btn btn-secondary btn-sm" type="button" title="Изменить название, иконку или набор полей этого списка">
+                        ⚙️ Настроить структуру
+                    </button>
+                    <button id="addItemBtn" class="btn btn-primary btn-sm" type="button">
+                        + Добавить запись
+                    </button>
+                </div>
+            </header>
+
+            <!-- Панель поиска, сортировки, переключения вида и фильтров -->
+            <section class="toolbar">
+                <div class="toolbar-row">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Поиск по текущему списку...">
+                    </div>
+
+                    <div class="toolbar-controls">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="hideDoneCheckbox">
+                            <span>Скрыть выполненные</span>
+                        </label>
+
+                        <select id="sortSelect" class="select-control" aria-label="Сортировка">
+                            <option value="newest">Сначала новые</option>
+                            <option value="oldest">Сначала старые</option>
+                            <option value="activeFirst">Невыполненные сверху</option>
+                            <option value="alpha">По алфавиту (А–Я)</option>
+                        </select>
+
+                        <div class="view-switcher" role="group" aria-label="Вид отображения">
+                            <button id="viewTableBtn" class="view-btn active" type="button">Таблица</button>
+                            <button id="viewCardsBtn" class="view-btn" type="button">Карточки</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filters-and-stats">
+                    <div id="filterChipsContainer" class="filter-chips"></div>
+                    <div id="statsBar" class="stats-bar"></div>
+                </div>
+            </section>
+
+            <!-- Содержимое активного списка -->
+            <section id="contentArea" class="content-scroll"></section>
+        </main>
+    </div>
+
+    <!-- ======================================================================
+         МОДАЛЬНОЕ ОКНО: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ЗАПИСИ
+         ====================================================================== -->
+    <div id="itemModal" class="modal-backdrop">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h2 id="itemModalTitle">Новая запись</h2>
+                <button class="btn-icon" type="button" data-close-modal="itemModal" aria-label="Закрыть">✕</button>
+            </div>
+            <form id="itemForm" style="display:flex; flex-direction:column; overflow:hidden;">
+                <div class="modal-body" id="itemFormFields">
+                    <!-- Поля формы генерируются автоматически по структуре списка -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="deleteItemFromModalBtn" class="btn btn-danger btn-sm" style="display:none;">
+                        Удалить запись
+                    </button>
+                    <div class="modal-footer-right">
+                        <button type="button" class="btn btn-secondary" data-close-modal="itemModal">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         МОДАЛЬНОЕ ОКНО: КОНСТРУКТОР СПИСКА И ЕГО СТРУКТУРЫ
+         ====================================================================== -->
+    <div id="listModal" class="modal-backdrop">
+        <div class="modal-window modal-wide">
+            <div class="modal-header">
+                <h2 id="listModalTitle">Создать новый список</h2>
+                <button class="btn-icon" type="button" data-close-modal="listModal" aria-label="Закрыть">✕</button>
+            </div>
+            <form id="listForm" style="display:flex; flex-direction:column; overflow:hidden;">
+                <div class="modal-body">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="listIconInput">Иконка</label>
+                            <input type="text" id="listIconInput" class="form-input" value="📌" maxlength="4" style="text-align:center; font-size:20px;">
+                        </div>
+                        <div class="form-group">
+                            <label for="listNameInput">Название списка *</label>
+                            <input type="text" id="listNameInput" class="form-input" placeholder="Например: Хотелки, Рецепты, Путешествия" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Быстрый выбор иконки</label>
+                        <div id="emojiPicker" class="emoji-picker"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="listDescInput">Краткое описание (необязательно)</label>
+                        <input type="text" id="listDescInput" class="form-input" placeholder="Для чего нужен этот список">
+                    </div>
+
+                    <!-- Конструктор уникальных полей (подструктуры) -->
+                    <div class="schema-section">
+                        <div class="schema-header">
+                            <div>
+                                <h3>Структура полей списка</h3>
+                                <span class="form-hint">Главное поле «Название» и галочка выполнения есть всегда. Ниже настрой свои колонки.</span>
+                            </div>
+                            <button type="button" id="addSchemaFieldBtn" class="btn btn-secondary btn-sm">
+                                + Добавить поле
+                            </button>
+                        </div>
+
+                        <div id="schemaFieldsContainer" class="schema-fields-list"></div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="deleteListBtn" class="btn btn-danger btn-sm" style="display:none;">
+                        Удалить весь список
+                    </button>
+                    <div class="modal-footer-right">
+                        <button type="button" class="btn btn-secondary" data-close-modal="listModal">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Сохранить список</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ ДЕЙСТВИЯ (вместо системного confirm)
+         ====================================================================== -->
+    <div id="confirmModal" class="modal-backdrop">
+        <div class="modal-window modal-small">
+            <div class="modal-header">
+                <h2 id="confirmTitle">Подтверждение</h2>
+                <button class="btn-icon" type="button" data-close-modal="confirmModal" aria-label="Закрыть">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage" style="color: var(--text-secondary);"></p>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-footer-right">
+                    <button type="button" class="btn btn-secondary" data-close-modal="confirmModal">Отмена</button>
+                    <button type="button" id="confirmOkBtn" class="btn btn-danger">Подтвердить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         МОДАЛЬНОЕ ОКНО: СПРАВКА ПО ОФФЛАЙН-РАБОТЕ
+         ====================================================================== -->
+    <div id="helpModal" class="modal-backdrop">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h2>Как хранить и использовать оффлайн</h2>
+                <button class="btn-icon" type="button" data-close-modal="helpModal" aria-label="Закрыть">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-box">
+                    Это приложение работает <strong>полностью автономно</strong> — без интернета, регистраций и облачных серверов. Все твои списки хранятся только на твоём компьютере.
+                </div>
+                <ul class="help-list">
+                    <li><strong>Автосохранение:</strong> каждая запись сразу сохраняется в локальном хранилище твоего браузера. Просто открывай этот же HTML-файл в том же браузере — всё будет на месте.</li>
+                    <li><strong>Резервная копия (очень полезно):</strong> раз в неделю или после больших изменений нажимай кнопку <em>«💾 Сохранить»</em> внизу меню. Приложение скачает лёгкий JSON-файл с твоей базой. Его можно положить в папку с документами или на флешку.</li>
+                    <li><strong>Перенос на другой компьютер:</strong> открой этот HTML-файл на новом устройстве, нажми <em>«📂 Загрузить»</em> и выбери свой файл резервной копии.</li>
+                    <li><strong>Своя структура для каждого списка:</strong> нажми <em>«⚙️ Настроить структуру»</em> вверху экрана, чтобы добавить или изменить поля (рейтинг звёздами, шкалу прогресса, теги выбора, даты, ссылки и заметки).</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-footer-right">
+                    <button type="button" class="btn btn-primary" data-close-modal="helpModal">Понятно</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Контейнер для всплывающих уведомлений -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        /* ==========================================================================
+           ЛОГИКА ПРИЛОЖЕНИЯ «МОЙ КАТАЛОГ СПИСКОВ»
+           Все данные сохраняются локально и могут выгружаться в JSON-файл
+           ========================================================================== */
+
+        const STORAGE_KEY = 'moi_katalog_spiskov_data_v1';
+        const THEME_KEY = 'moi_katalog_spiskov_theme_v1';
+
+        // Набор популярных эмодзи для оформления списков
+        const EMOJI_PRESETS = [
+            '📥', '✅', '💡', '📚', '🎬', '🎓', '🛍️', '🎁', '✈️', '🍳',
+            '🎵', '🌿', '💼', '🎨', '💪', '📌', '⭐', '🧠', '🏠', '📝'
+        ];
+
+        // Типы настраиваемых полей для конструктора структур
+        const FIELD_TYPES = [
+            { value: 'text', label: 'Короткий текст' },
+            { value: 'select', label: 'Выбор из вариантов' },
+            { value: 'textarea', label: 'Длинный текст / Заметка' },
+            { value: 'rating', label: 'Оценка (звёзды 1–5)' },
+            { value: 'progress', label: 'Прогресс (0–100%)' },
+            { value: 'date', label: 'Дата' },
+            { value: 'url', label: 'Ссылка (URL)' },
+            { value: 'checkbox', label: 'Флажок (Да / Нет)' }
+        ];
+
+        // Безопасное чтение и запись в localStorage (защита от ограничений приватного режима или песочницы)
+        function safeStorageGet(key) {
+            try {
+                return window.localStorage.getItem(key);
+            } catch (err) {
+                console.warn('Нет доступа к localStorage при чтении:', err);
+                return null;
+            }
+        }
+
+        function safeStorageSet(key, value) {
+            try {
+                window.localStorage.setItem(key, value);
+                return true;
+            } catch (err) {
+                console.warn('Нет доступа к localStorage при записи:', err);
+                return false;
+            }
+        }
+
+        // Генератор уникальных идентификаторов
+        function generateId(prefix = 'id') {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        // Экранирование HTML для безопасного вывода текста
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Стартовые данные с продуманными структурами под разные категории списков
+        function createDefaultData() {
+            const now = Date.now();
+            return {
+                activeListId: 'list_tasks',
+                viewMode: 'table',
+                lists: [
+                    {
+                        id: 'list_inbox',
+                        name: 'Входящие (Разобрать)',
+                        icon: '📥',
+                        description: 'Сюда можно быстро скидывать любые мысли и находки, чтобы разложить позже',
+                        fields: [
+                            { id: 'f_inbox_type', name: 'Куда отнести', type: 'select', options: ['Идея', 'Дело', 'Почитать', 'Посмотреть', 'Покупка'] },
+                            { id: 'f_inbox_note', name: 'Подробности', type: 'textarea' }
+                        ],
+                        items: [
+                            {
+                                id: 'item_in_1',
+                                title: 'Узнать про мастер-класс по керамике в выходные',
+                                done: false,
+                                createdAt: now - 50000,
+                                values: {
+                                    f_inbox_type: 'Идея',
+                                    f_inbox_note: 'Подруга хвалила небольшую студию в центре, уточнить расписание.'
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 'list_tasks',
+                        name: 'Список дел',
+                        icon: '✅',
+                        description: 'Текущие задачи и важные планы',
+                        fields: [
+                            { id: 'f_task_status', name: 'Статус', type: 'select', options: ['К выполнению', 'В работе', 'Жду ответа', 'Готово'] },
+                            { id: 'f_task_prio', name: 'Приоритет', type: 'select', options: ['Высокий', 'Средний', 'Низкий'] },
+                            { id: 'f_task_date', name: 'Срок', type: 'date' },
+                            { id: 'f_task_note', name: 'Заметка', type: 'textarea' }
+                        ],
+                        items: [
+                            {
+                                id: 'item_t_1',
+                                title: 'Настроить разделы в новом каталоге списков',
+                                done: false,
+                                createdAt: now - 40000,
+                                values: {
+                                    f_task_status: 'В работе',
+                                    f_task_prio: 'Средний',
+                                    f_task_date: '',
+                                    f_task_note: 'Добавить свои любимые книги и фильмы, проверить резервное сохранение.'
+                                }
+                            },
+                            {
+                                id: 'item_t_2',
+                                title: 'Разобрать фотоархив за прошлый год',
+                                done: false,
+                                createdAt: now - 80000,
+                                values: {
+                                    f_task_status: 'К выполнению',
+                                    f_task_prio: 'Низкий',
+                                    f_task_date: '',
+                                    f_task_note: 'Отобрать лучшие снимки для печати.'
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 'list_ideas',
+                        name: 'Банк идей',
+                        icon: '💡',
+                        description: 'Творческие задумки, проекты и вдохновение',
+                        fields: [
+                            { id: 'f_idea_area', name: 'Сфера', type: 'select', options: ['Творчество', 'Дом', 'Работа', 'Отдых', 'Подарки'] },
+                            { id: 'f_idea_stage', name: 'Стадия', type: 'select', options: ['Сырая мысль', 'Надо продумать', 'Готово к запуску'] },
+                            { id: 'f_idea_desc', name: 'Описание идеи', type: 'textarea' }
+                        ],
+                        items: [
+                            {
+                                id: 'item_id_1',
+                                title: 'Собрать уютный уголок для чтения у окна',
+                                done: false,
+                                createdAt: now - 30000,
+                                values: {
+                                    f_idea_area: 'Дом',
+                                    f_idea_stage: 'Надо продумать',
+                                    f_idea_desc: 'Подобрать тёплый торшер, небольшой столик для чая и плед.'
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 'list_books',
+                        name: 'Что прочитать',
+                        icon: '📚',
+                        description: 'Библиотека книг, рекомендаций и цитат',
+                        fields: [
+                            { id: 'f_book_author', name: 'Автор', type: 'text' },
+                            { id: 'f_book_status', name: 'Статус', type: 'select', options: ['Хочу прочитать', 'Читаю сейчас', 'Прочитано', 'Отложено'] },
+                            { id: 'f_book_format', name: 'Формат', type: 'select', options: ['Бумажная', 'Электронная', 'Аудио'] },
+                            { id: 'f_book_rating', name: 'Оценка', type: 'rating' },
+                            { id: 'f_book_notes', name: 'Впечатления и цитаты', type: 'textarea' }
+                        ],
+                        items: [
+                            {
+                                id: 'item_b_1',
+                                title: 'Атомные привычки',
+                                done: false,
+                                createdAt: now - 20000,
+                                values: {
+                                    f_book_author: 'Джеймс Клир',
+                                    f_book_status: 'Хочу прочитать',
+                                    f_book_format: 'Электронная',
+                                    f_book_rating: 0,
+                                    f_book_notes: 'Много раз советовали как практичную книгу про маленькие шаги.'
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 'list_movies',
+                        name: 'Фильмы и сериалы',
+                        icon: '🎬',
+                        description: 'Что посмотреть вечером под разное настроение',
+                        fields: [
+                            { id: 'f_mov_type', name: 'Формат', type: 'select', options: ['Фильм', 'Сериал', 'Документалка', 'Мультфильм'] },
+                            { id: 'f_mov_mood', name: 'Настроение', type: 'select', options: ['Уютное', 'Подумать', 'Посмеяться', 'Захватывающее'] },
+                            { id: 'f_mov_status', name: 'Статус', type: 'select', options: ['В планах', 'Смотрю', 'Посмотрела'] },
+                            { id: 'f_mov_rating', name: 'Оценка', type: 'rating' },
+                            { id: 'f_mov_note', name: 'Заметка', type: 'textarea' }
+                        ],
+                        items: [
+                            {
+                                id: 'item_m_1',
+                                title: 'Отель «Гранд Будапешт»',
+                                done: false,
+                                createdAt: now - 15000,
+                                values: {
+                                    f_mov_type: 'Фильм',
+                                    f_mov_mood: 'Уютное',
+                                    f_mov_status: 'В планах',
+                                    f_mov_rating: 0,
+                                    f_mov_note: 'Пересмотреть в дождливый вечер за красивую картинку.'
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 'list_courses',
+                        name: 'Курсы и обучение',
+                        icon: '🎓',
+                        description: 'Планы по обучению, прогресс и ссылки на уроки',
+                        fields: [
+                            { id: 'f_crs_school', name: 'Автор / Школа', type: 'text' },
+                            { id: 'f_crs_status', name: 'Статус', type: 'select', options: ['Присматриваюсь', 'Куплено', 'Прохожу', 'Завершено'] },
+                            { id: 'f_crs_prog', name: 'Прогресс', type: 'progress' },
+                            { id: 'f_crs_url', name: 'Ссылка', type: 'url' },
+                            { id: 'f_crs_notes', name: 'Конспект', type: 'textarea' }
+                        ],
+                        items: [
+                            {
+                                id: 'item_c_1',
+                                title: 'Основы мобильной фотографии',
+                                done: false,
+                                createdAt: now - 10000,
+                                values: {
+                                    f_crs_school: 'Бесплатный мини-курс',
+                                    f_crs_status: 'Прохожу',
+                                    f_crs_prog: 35,
+                                    f_crs_url: '',
+                                    f_crs_notes: 'Пройдены уроки по свету и композиции, осталась обработка.'
+                                }
+                            }
+                        ]
+                    }
+                ]
+            };
+        }
+
+        // ==========================================================================
+        // Глобальное состояние приложения
+        // ==========================================================================
+        let appData = loadData();
+
+        const uiState = {
+            searchQuery: '',
+            hideDone: false,
+            sortBy: 'newest',
+            activeFilterValue: 'ALL',
+            editingItemId: null,
+            editingListId: null,
+            draftSchemaFields: [],
+            confirmCallback: null
+        };
+
+        // Загрузка данных из localStorage с защитой от ошибок
+        function loadData() {
+            try {
+                const raw = safeStorageGet(STORAGE_KEY);
+                if (!raw) return createDefaultData();
+                const parsed = JSON.parse(raw);
+                if (!parsed || !Array.isArray(parsed.lists) || parsed.lists.length === 0) {
+                    return createDefaultData();
+                }
+                return parsed;
+            } catch (err) {
+                console.error('Ошибка чтения локальных данных:', err);
+                return createDefaultData();
+            }
+        }
+
+        // Сохранение данных в localStorage
+        function saveData() {
+            const ok = safeStorageSet(STORAGE_KEY, JSON.stringify(appData));
+            const statusEl = document.getElementById('saveStatusText');
+            if (!statusEl) return;
+
+            if (ok) {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                statusEl.innerHTML = `<span class="save-dot"></span> Сохранено в ${hh}:${mm}`;
+            } else {
+                statusEl.innerHTML = `<span class="save-dot" style="background:var(--warning);"></span> Сохрани файл вручную`;
+            }
+        }
+
+        // Получение текущего выбранного списка
+        function getActiveList() {
+            let list = appData.lists.find(l => l.id === appData.activeListId);
+            if (!list && appData.lists.length > 0) {
+                list = appData.lists[0];
+                appData.activeListId = list.id;
+            }
+            return list || null;
+        }
+
+        // ==========================================================================
+        // Работа с темой (Светлая / Тёмная)
+        // По умолчанию включается тёмная палитра со скриншотов
+        // ==========================================================================
+        function applyTheme(theme) {
+            const btn = document.getElementById('themeToggleBtn');
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                if (btn) btn.textContent = '☀️ Светлая тема';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                if (btn) btn.textContent = '🌙 Тёмная тема';
+            }
+        }
+
+        function initTheme() {
+            const saved = safeStorageGet(THEME_KEY);
+            const initialTheme = saved ? saved : 'dark';
+            applyTheme(initialTheme);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const nextTheme = isDark ? 'light' : 'dark';
+            safeStorageSet(THEME_KEY, nextTheme);
+            applyTheme(nextTheme);
+            showToast(nextTheme === 'dark' ? 'Включена тёмная тема' : 'Включена светлая тема');
+        }
+
+        // ==========================================================================
+        // Уведомления (Тосты) и управление модальными окнами
+        // ==========================================================================
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 2600);
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('open');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove('open');
+        }
+
+        function askConfirm(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            uiState.confirmCallback = onConfirm;
+            openModal('confirmModal');
+        }
+
+        // Мобильное боковое меню
+        function openMobileSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('sidebarOverlay').classList.add('open');
+        }
+
+        function closeMobileSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('open');
+        }
+
+        // ==========================================================================
+        // Отрисовка интерфейса (Боковая панель, Шапка, Фильтры, Таблица и Карточки)
+        // ==========================================================================
+        function renderAll() {
+            renderSidebar();
+            renderHeader();
+            renderViewSwitcher();
+            renderFiltersAndStats();
+            renderContent();
+        }
+
+        function renderSidebar() {
+            const nav = document.getElementById('listsNav');
+            nav.innerHTML = '';
+
+            appData.lists.forEach(list => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'nav-item' + (list.id === appData.activeListId ? ' active' : '');
+                const activeCount = (list.items || []).filter(i => !i.done).length;
+                const totalCount = (list.items || []).length;
+
+                btn.innerHTML = `
+                    <span class="nav-item-left">
+                        <span class="nav-item-icon">${escapeHtml(list.icon || '📌')}</span>
+                        <span class="nav-item-title">${escapeHtml(list.name)}</span>
+                    </span>
+                    <span class="nav-item-count" title="Активных / всего">${activeCount}/${totalCount}</span>
+                `;
+
+                btn.addEventListener('click', () => {
+                    appData.activeListId = list.id;
+                    uiState.searchQuery = '';
+                    uiState.activeFilterValue = 'ALL';
+                    document.getElementById('searchInput').value = '';
+                    saveData();
+                    renderAll();
+                    closeMobileSidebar();
+                });
+
+                nav.appendChild(btn);
+            });
+        }
+
+        function renderHeader() {
+            const list = getActiveList();
+            if (!list) {
+                document.getElementById('activeListIcon').textContent = '🗂️';
+                document.getElementById('activeListName').textContent = 'Нет списков';
+                document.getElementById('activeListDesc').textContent = 'Создай первый список в меню слева';
+                return;
+            }
+            document.getElementById('activeListIcon').textContent = list.icon || '📌';
+            document.getElementById('activeListName').textContent = list.name;
+            document.getElementById('activeListDesc').textContent = list.description || '';
+        }
+
+        function renderViewSwitcher() {
+            const isTable = appData.viewMode !== 'cards';
+            document.getElementById('viewTableBtn').classList.toggle('active', isTable);
+            document.getElementById('viewCardsBtn').classList.toggle('active', !isTable);
+        }
+
+        // Находим первое поле типа select для быстрых чипов фильтрации
+        function getPrimaryFilterField(list) {
+            if (!list || !Array.isArray(list.fields)) return null;
+            return list.fields.find(f => f.type === 'select' && Array.isArray(f.options) && f.options.length > 0) || null;
+        }
+
+        // Получение отфильтрованного и отсортированного списка записей
+        function getFilteredItems(list) {
+            if (!list || !Array.isArray(list.items)) return [];
+
+            const query = uiState.searchQuery.trim().toLowerCase();
+            const filterField = getPrimaryFilterField(list);
+
+            let items = list.items.filter(item => {
+                if (uiState.hideDone && item.done) return false;
+
+                if (filterField && uiState.activeFilterValue !== 'ALL') {
+                    const val = (item.values && item.values[filterField.id]) || '';
+                    if (val !== uiState.activeFilterValue) return false;
+                }
+
+                if (query) {
+                    const inTitle = (item.title || '').toLowerCase().includes(query);
+                    const inFields = Object.values(item.values || {}).some(v =>
+                        String(v || '').toLowerCase().includes(query)
+                    );
+                    if (!inTitle && !inFields) return false;
+                }
+
+                return true;
+            });
+
+            // Сортировка
+            items = [...items];
+            if (uiState.sortBy === 'newest') {
+                items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            } else if (uiState.sortBy === 'oldest') {
+                items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            } else if (uiState.sortBy === 'activeFirst') {
+                items.sort((a, b) => {
+                    if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+                    return (b.createdAt || 0) - (a.createdAt || 0);
+                });
+            } else if (uiState.sortBy === 'alpha') {
+                items.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ru'));
+            }
+
+            return items;
+        }
+
+        function renderFiltersAndStats() {
+            const list = getActiveList();
+            const chipsContainer = document.getElementById('filterChipsContainer');
+            const statsBar = document.getElementById('statsBar');
+            chipsContainer.innerHTML = '';
+
+            if (!list) {
+                statsBar.innerHTML = '';
+                return;
+            }
+
+            const filterField = getPrimaryFilterField(list);
+            if (filterField) {
+                const label = document.createElement('span');
+                label.className = 'filter-label';
+                label.textContent = `${filterField.name}:`;
+                chipsContainer.appendChild(label);
+
+                const allBtn = document.createElement('button');
+                allBtn.type = 'button';
+                allBtn.className = 'chip' + (uiState.activeFilterValue === 'ALL' ? ' active' : '');
+                allBtn.textContent = 'Все';
+                allBtn.addEventListener('click', () => {
+                    uiState.activeFilterValue = 'ALL';
+                    renderFiltersAndStats();
+                    renderContent();
+                });
+                chipsContainer.appendChild(allBtn);
+
+                filterField.options.forEach(opt => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'chip' + (uiState.activeFilterValue === opt ? ' active' : '');
+                    chip.textContent = opt;
+                    chip.addEventListener('click', () => {
+                        uiState.activeFilterValue = opt;
+                        renderFiltersAndStats();
+                        renderContent();
+                    });
+                    chipsContainer.appendChild(chip);
+                });
+            }
+
+            const total = (list.items || []).length;
+            const doneCount = (list.items || []).filter(i => i.done).length;
+            const shown = getFilteredItems(list).length;
+
+            statsBar.innerHTML = `
+                <span>Показано: <strong>${shown}</strong> из ${total}</span>
+                <span>Выполнено: <strong>${doneCount}</strong></span>
+            `;
+        }
+
+        // Подбор оттенка бейджа по смыслу значения (для наглядности)
+        function getBadgeClass(val) {
+            const lower = String(val || '').toLowerCase();
+            if (/высок|срочн|горящ/.test(lower)) return 'badge badge-danger';
+            if (/готов|прочитан|посмотрел|завершен|запуску/.test(lower)) return 'badge badge-success';
+            if (/работ|читаю|смотрю|прохожу|средн|продумать/.test(lower)) return 'badge badge-accent';
+            if (/жду|отложен|сырая/.test(lower)) return 'badge badge-warning';
+            return 'badge';
+        }
+
+        // Форматирование даты и проверка на просрочку
+        function formatDateHtml(dateStr, isDone) {
+            if (!dateStr) return '<span style="color:var(--text-muted);">—</span>';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return escapeHtml(dateStr);
+            const formatted = `${parts[2]}.${parts[1]}.${parts[0]}`;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            const isOverdue = !isDone && target < today;
+
+            return `<span class="date-pill${isOverdue ? ' overdue' : ''}">${isOverdue ? '⏰ ' : '📅 '}${formatted}</span>`;
+        }
+
+        // Отрисовка значения произвольного поля (для таблицы и карточки)
+        function renderFieldValueHtml(field, rawValue, isCard, isItemDone) {
+            const val = rawValue === undefined || rawValue === null ? '' : rawValue;
+
+            switch (field.type) {
+                case 'select': {
+                    if (!val) return '<span style="color:var(--text-muted);">—</span>';
+                    return `<span class="${getBadgeClass(val)}">${escapeHtml(val)}</span>`;
+                }
+                case 'rating': {
+                    const num = Math.max(0, Math.min(5, Number(val) || 0));
+                    if (num === 0) return '<span style="color:var(--text-muted);">Без оценки</span>';
+                    const filled = '★'.repeat(num);
+                    const empty = '★'.repeat(5 - num);
+                    return `<span class="rating-display" title="${num} из 5">${filled}<span class="rating-empty">${empty}</span></span>`;
+                }
+                case 'progress': {
+                    const pct = Math.max(0, Math.min(100, Number(val) || 0));
+                    return `
+                        <div class="progress-wrap">
+                            <div class="progress-track">
+                                <div class="progress-fill${pct >= 100 ? ' complete' : ''}" style="width:${pct}%;"></div>
+                            </div>
+                            <span class="progress-text">${pct}%</span>
+                        </div>
+                    `;
+                }
+                case 'date': {
+                    return formatDateHtml(val, isItemDone);
+                }
+                case 'url': {
+                    if (!val) return '<span style="color:var(--text-muted);">—</span>';
+                    const href = /^https?:\/\//i.test(val) ? val : `https://${val}`;
+                    return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🔗 Открыть ссылку</a>`;
+                }
+                case 'checkbox': {
+                    return val
+                        ? '<span class="badge badge-success">Да</span>'
+                        : '<span class="badge">Нет</span>';
+                }
+                case 'textarea': {
+                    if (!val) return '<span style="color:var(--text-muted);">—</span>';
+                    if (isCard) {
+                        return `<div class="card-note-text">${escapeHtml(val)}</div>`;
+                    }
+                    return `<div class="cell-multiline" title="${escapeHtml(val)}">${escapeHtml(val)}</div>`;
+                }
+                default: {
+                    if (!val) return '<span style="color:var(--text-muted);">—</span>';
+                    return escapeHtml(val);
+                }
+            }
+        }
+
+        function renderContent() {
+            const area = document.getElementById('contentArea');
+            const list = getActiveList();
+
+            if (!list) {
+                area.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🗂️</div>
+                        <h3>В каталоге пока нет списков</h3>
+                        <p>Создай первый список (например, книги, фильмы или идеи) и настрой для него удобные поля.</p>
+                        <button type="button" class="btn btn-primary" onclick="openListModal(null)">+ Создать первый список</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const items = getFilteredItems(list);
+
+            if (items.length === 0) {
+                const isFiltered = uiState.searchQuery.trim() !== '' || uiState.activeFilterValue !== 'ALL' || uiState.hideDone;
+                area.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">${isFiltered ? '🔍' : escapeHtml(list.icon || '📝')}</div>
+                        <h3>${isFiltered ? 'Ничего не найдено' : 'В этом списке пока пусто'}</h3>
+                        <p>${isFiltered ? 'Попробуй изменить строку поиска или сбросить фильтры.' : 'Добавь первую запись — она сразу сохранится на твоём компьютере.'}</p>
+                        ${isFiltered
+                            ? '<button type="button" class="btn btn-secondary" onclick="resetFilters()">Сбросить фильтры</button>'
+                            : '<button type="button" class="btn btn-primary" onclick="openItemModal(null)">+ Добавить запись</button>'
+                        }
+                    </div>
+                `;
+                return;
+            }
+
+            if (appData.viewMode === 'cards') {
+                renderCards(area, list, items);
+            } else {
+                renderTable(area, list, items);
+            }
+        }
+
+        function resetFilters() {
+            uiState.searchQuery = '';
+            uiState.activeFilterValue = 'ALL';
+            uiState.hideDone = false;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('hideDoneCheckbox').checked = false;
+            renderFiltersAndStats();
+            renderContent();
+        }
+
+        // Отрисовка табличного вида
+        function renderTable(area, list, items) {
+            const fields = list.fields || [];
+            const headerCells = fields.map(f => `<th>${escapeHtml(f.name)}</th>`).join('');
+
+            const rowsHtml = items.map(item => {
+                const valueCells = fields.map(field => {
+                    const val = item.values ? item.values[field.id] : '';
+                    return `<td>${renderFieldValueHtml(field, val, false, item.done)}</td>`;
+                }).join('');
+
+                return `
+                    <tr class="${item.done ? 'is-done' : ''}" data-item-id="${escapeHtml(item.id)}">
+                        <td class="col-check">
+                            <input type="checkbox" class="custom-checkbox js-toggle-done" data-id="${escapeHtml(item.id)}" ${item.done ? 'checked' : ''} aria-label="Отметить выполненным">
+                        </td>
+                        <td>
+                            <span class="item-main-title js-edit-item" data-id="${escapeHtml(item.id)}">${escapeHtml(item.title)}</span>
+                        </td>
+                        ${valueCells}
+                        <td class="col-actions">
+                            <button type="button" class="btn-icon js-edit-item" data-id="${escapeHtml(item.id)}" title="Редактировать">✏️</button>
+                            <button type="button" class="btn-icon danger js-delete-item" data-id="${escapeHtml(item.id)}" title="Удалить">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            area.innerHTML = `
+                <div class="table-container">
+                    <table class="items-table">
+                        <thead>
+                            <tr>
+                                <th class="col-check">✓</th>
+                                <th>Название</th>
+                                ${headerCells}
+                                <th class="col-actions">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            `;
+
+            bindItemRowEvents(area);
+        }
+
+        // Отрисовка карточного вида
+        function renderCards(area, list, items) {
+            const fields = list.fields || [];
+
+            const cardsHtml = items.map(item => {
+                const fieldsHtml = fields.map(field => {
+                    const val = item.values ? item.values[field.id] : '';
+                    const isTextarea = field.type === 'textarea';
+                    return `
+                        <div class="card-field-row${isTextarea ? '' : ' inline-row'}">
+                            <span class="card-field-label">${escapeHtml(field.name)}</span>
+                            <div class="card-field-value">${renderFieldValueHtml(field, val, true, item.done)}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <article class="item-card${item.done ? ' is-done' : ''}">
+                        <div class="card-header">
+                            <div class="card-header-left">
+                                <input type="checkbox" class="custom-checkbox js-toggle-done" data-id="${escapeHtml(item.id)}" ${item.done ? 'checked' : ''} aria-label="Отметить выполненным">
+                                <h3 class="card-title js-edit-item" data-id="${escapeHtml(item.id)}">${escapeHtml(item.title)}</h3>
+                            </div>
+                            <div style="display:flex; gap:2px; flex-shrink:0;">
+                                <button type="button" class="btn-icon js-edit-item" data-id="${escapeHtml(item.id)}" title="Редактировать">✏️</button>
+                                <button type="button" class="btn-icon danger js-delete-item" data-id="${escapeHtml(item.id)}" title="Удалить">🗑️</button>
+                            </div>
+                        </div>
+                        ${fields.length > 0 ? `<div class="card-fields">${fieldsHtml}</div>` : ''}
+                    </article>
+                `;
+            }).join('');
+
+            area.innerHTML = `<div class="cards-grid">${cardsHtml}</div>`;
+            bindItemRowEvents(area);
+        }
+
+        // Привязка кликов к чекбоксам и кнопкам редактирования/удаления записей
+        function bindItemRowEvents(container) {
+            container.querySelectorAll('.js-toggle-done').forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    toggleItemDone(e.target.dataset.id);
+                });
+            });
+
+            container.querySelectorAll('.js-edit-item').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    openItemModal(e.currentTarget.dataset.id);
+                });
+            });
+
+            container.querySelectorAll('.js-delete-item').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    confirmDeleteItem(e.currentTarget.dataset.id);
+                });
+            });
+        }
+
+        // ==========================================================================
+        // Операции с записями (добавление, редактирование, выполнение, удаление)
+        // ==========================================================================
+        function toggleItemDone(itemId) {
+            const list = getActiveList();
+            if (!list) return;
+            const item = list.items.find(i => i.id === itemId);
+            if (!item) return;
+            item.done = !item.done;
+            saveData();
+            renderSidebar();
+            renderFiltersAndStats();
+            renderContent();
+        }
+
+        function confirmDeleteItem(itemId) {
+            const list = getActiveList();
+            if (!list) return;
+            const item = list.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            askConfirm(
+                'Удалить запись?',
+                `Запись «${item.title}» будет удалена без возможности восстановления.`,
+                () => {
+                    list.items = list.items.filter(i => i.id !== itemId);
+                    saveData();
+                    closeModal('itemModal');
+                    renderAll();
+                    showToast('Запись удалена');
+                }
+            );
+        }
+
+        function openItemModal(itemId) {
+            const list = getActiveList();
+            if (!list) return;
+
+            uiState.editingItemId = itemId || null;
+            const existing = itemId ? list.items.find(i => i.id === itemId) : null;
+
+            document.getElementById('itemModalTitle').textContent = existing ? 'Редактировать запись' : 'Новая запись';
+            const delBtn = document.getElementById('deleteItemFromModalBtn');
+            delBtn.style.display = existing ? 'inline-flex' : 'none';
+
+            const container = document.getElementById('itemFormFields');
+            container.innerHTML = '';
+
+            // 1. Обязательное поле «Название»
+            const titleGroup = document.createElement('div');
+            titleGroup.className = 'form-group';
+            titleGroup.innerHTML = `
+                <label for="itemTitleField">Название *</label>
+                <input type="text" id="itemTitleField" class="form-input" required placeholder="Введи название..." value="${escapeHtml(existing ? existing.title : '')}">
+            `;
+            container.appendChild(titleGroup);
+
+            // 2. Статус выполнения
+            const doneGroup = document.createElement('div');
+            doneGroup.className = 'form-group';
+            doneGroup.innerHTML = `
+                <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:500;">
+                    <input type="checkbox" id="itemDoneField" class="custom-checkbox" ${existing && existing.done ? 'checked' : ''}>
+                    <span>Отметить как выполненное / завершённое</span>
+                </label>
+            `;
+            container.appendChild(doneGroup);
+
+            // 3. Динамические поля согласно уникальной структуре текущего списка
+            (list.fields || []).forEach(field => {
+                const val = existing && existing.values ? existing.values[field.id] : '';
+                const group = document.createElement('div');
+                group.className = 'form-group';
+
+                if (field.type === 'text') {
+                    group.innerHTML = `
+                        <label for="field_${field.id}">${escapeHtml(field.name)}</label>
+                        <input type="text" id="field_${field.id}" data-field-id="${field.id}" data-field-type="text" class="form-input" value="${escapeHtml(val)}">
+                    `;
+                } else if (field.type === 'textarea') {
+                    group.innerHTML = `
+                        <label for="field_${field.id}">${escapeHtml(field.name)}</label>
+                        <textarea id="field_${field.id}" data-field-id="${field.id}" data-field-type="textarea" class="form-textarea">${escapeHtml(val)}</textarea>
+                    `;
+                } else if (field.type === 'select') {
+                    const optionsHtml = ['<option value="">— Не выбрано —</option>']
+                        .concat((field.options || []).map(opt =>
+                            `<option value="${escapeHtml(opt)}" ${val === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`
+                        )).join('');
+                    group.innerHTML = `
+                        <label for="field_${field.id}">${escapeHtml(field.name)}</label>
+                        <select id="field_${field.id}" data-field-id="${field.id}" data-field-type="select" class="form-select">${optionsHtml}</select>
+                    `;
+                } else if (field.type === 'date') {
+                    group.innerHTML = `
+                        <label for="field_${field.id}">${escapeHtml(field.name)}</label>
+                        <input type="date" id="field_${field.id}" data-field-id="${field.id}" data-field-type="date" class="form-input" value="${escapeHtml(val)}">
+                    `;
+                } else if (field.type === 'url') {
+                    group.innerHTML = `
+                        <label for="field_${field.id}">${escapeHtml(field.name)}</label>
+                        <input type="text" id="field_${field.id}" data-field-id="${field.id}" data-field-type="url" class="form-input" placeholder="https://..." value="${escapeHtml(val)}">
+                    `;
+                } else if (field.type === 'checkbox') {
+                    group.innerHTML = `
+                        <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:500;">
+                            <input type="checkbox" id="field_${field.id}" data-field-id="${field.id}" data-field-type="checkbox" class="custom-checkbox" ${val ? 'checked' : ''}>
+                            <span>${escapeHtml(field.name)}</span>
+                        </label>
+                    `;
+                } else if (field.type === 'progress') {
+                    const num = Math.max(0, Math.min(100, Number(val) || 0));
+                    group.innerHTML = `
+                        <label for="field_${field.id}">${escapeHtml(field.name)}</label>
+                        <div class="range-input-wrap">
+                            <input type="range" id="field_${field.id}" data-field-id="${field.id}" data-field-type="progress" min="0" max="100" step="5" value="${num}">
+                            <span class="range-value-badge" id="rangeVal_${field.id}">${num}%</span>
+                        </div>
+                    `;
+                    setTimeout(() => {
+                        const rangeEl = document.getElementById(`field_${field.id}`);
+                        const badgeEl = document.getElementById(`rangeVal_${field.id}`);
+                        if (rangeEl && badgeEl) {
+                            rangeEl.addEventListener('input', () => {
+                                badgeEl.textContent = `${rangeEl.value}%`;
+                            });
+                        }
+                    }, 0);
+                } else if (field.type === 'rating') {
+                    const currentRating = Number(val) || 0;
+                    group.innerHTML = `
+                        <label>${escapeHtml(field.name)}</label>
+                        <div class="star-input" data-field-id="${field.id}" data-field-type="rating" data-value="${currentRating}">
+                            ${[1, 2, 3, 4, 5].map(n =>
+                                `<button type="button" class="star-btn${n <= currentRating ? ' active' : ''}" data-star="${n}" title="${n} из 5">★</button>`
+                            ).join('')}
+                        </div>
+                    `;
+                    const starWrap = group.querySelector('.star-input');
+                    starWrap.querySelectorAll('.star-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const clicked = Number(btn.dataset.star);
+                            const prev = Number(starWrap.dataset.value) || 0;
+                            const next = clicked === prev ? 0 : clicked;
+                            starWrap.dataset.value = String(next);
+                            starWrap.querySelectorAll('.star-btn').forEach(b => {
+                                b.classList.toggle('active', Number(b.dataset.star) <= next);
+                            });
+                        });
+                    });
+                }
+
+                container.appendChild(group);
+            });
+
+            openModal('itemModal');
+            setTimeout(() => {
+                const titleInput = document.getElementById('itemTitleField');
+                if (titleInput) titleInput.focus();
+            }, 60);
+        }
+
+        function saveItemForm(e) {
+            e.preventDefault();
+            const list = getActiveList();
+            if (!list) return;
+
+            const title = document.getElementById('itemTitleField').value.trim();
+            if (!title) {
+                showToast('Укажи название записи');
+                return;
+            }
+            const done = document.getElementById('itemDoneField').checked;
+            const values = {};
+
+            document.querySelectorAll('#itemFormFields [data-field-id]').forEach(el => {
+                const fid = el.dataset.fieldId;
+                const ftype = el.dataset.fieldType;
+                if (ftype === 'checkbox') {
+                    values[fid] = el.checked;
+                } else if (ftype === 'rating') {
+                    values[fid] = Number(el.dataset.value) || 0;
+                } else if (ftype === 'progress') {
+                    values[fid] = Number(el.value) || 0;
+                } else {
+                    values[fid] = el.value.trim();
+                }
+            });
+
+            if (uiState.editingItemId) {
+                const item = list.items.find(i => i.id === uiState.editingItemId);
+                if (item) {
+                    item.title = title;
+                    item.done = done;
+                    item.values = values;
+                }
+                showToast('Запись обновлена');
+            } else {
+                list.items.push({
+                    id: generateId('item'),
+                    title,
+                    done,
+                    createdAt: Date.now(),
+                    values
+                });
+                showToast('Запись добавлена');
+            }
+
+            saveData();
+            closeModal('itemModal');
+            renderAll();
+        }
+
+        // ==========================================================================
+        // Конструктор списков и их уникальных структур (полей)
+        // ==========================================================================
+        function renderEmojiPicker(selectedEmoji) {
+            const picker = document.getElementById('emojiPicker');
+            picker.innerHTML = '';
+            EMOJI_PRESETS.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'emoji-option' + (emoji === selectedEmoji ? ' selected' : '');
+                btn.textContent = emoji;
+                btn.addEventListener('click', () => {
+                    document.getElementById('listIconInput').value = emoji;
+                    renderEmojiPicker(emoji);
+                });
+                picker.appendChild(btn);
+            });
+        }
+
+        function openListModal(listId) {
+            uiState.editingListId = listId || null;
+            const existing = listId ? appData.lists.find(l => l.id === listId) : null;
+
+            document.getElementById('listModalTitle').textContent = existing ? 'Настройка списка и структуры' : 'Создать новый список';
+            document.getElementById('listIconInput').value = existing ? (existing.icon || '📌') : '📌';
+            document.getElementById('listNameInput').value = existing ? existing.name : '';
+            document.getElementById('listDescInput').value = existing ? (existing.description || '') : '';
+
+            renderEmojiPicker(document.getElementById('listIconInput').value);
+
+            const delBtn = document.getElementById('deleteListBtn');
+            delBtn.style.display = existing && appData.lists.length > 1 ? 'inline-flex' : 'none';
+
+            if (existing) {
+                uiState.draftSchemaFields = (existing.fields || []).map(f => ({
+                    id: f.id,
+                    name: f.name,
+                    type: f.type,
+                    optionsText: Array.isArray(f.options) ? f.options.join(', ') : ''
+                }));
+            } else {
+                // По умолчанию предлагаем два базовых поля для нового списка
+                uiState.draftSchemaFields = [
+                    { id: generateId('f'), name: 'Статус', type: 'select', optionsText: 'В планах, В процессе, Готово' },
+                    { id: generateId('f'), name: 'Заметка', type: 'textarea', optionsText: '' }
+                ];
+            }
+
+            renderSchemaEditor();
+            openModal('listModal');
+        }
+
+        function renderSchemaEditor() {
+            const container = document.getElementById('schemaFieldsContainer');
+            container.innerHTML = '';
+
+            if (uiState.draftSchemaFields.length === 0) {
+                container.innerHTML = '<div class="form-hint" style="padding:8px 0;">Дополнительных полей нет — в списке будут только «Название» и галочка выполнения.</div>';
+                return;
+            }
+
+            uiState.draftSchemaFields.forEach((field, index) => {
+                const card = document.createElement('div');
+                card.className = 'schema-field-card';
+
+                const typeOptions = FIELD_TYPES.map(t =>
+                    `<option value="${t.value}" ${field.type === t.value ? 'selected' : ''}>${t.label}</option>`
+                ).join('');
+
+                card.innerHTML = `
+                    <div class="schema-field-top">
+                        <input type="text" class="form-input js-schema-name" placeholder="Название поля (например: Автор, Жанр)" value="${escapeHtml(field.name)}" required>
+                        <select class="form-select js-schema-type">${typeOptions}</select>
+                        <div class="schema-field-controls">
+                            <button type="button" class="btn-icon js-move-up" title="Переместить выше" ${index === 0 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↑</button>
+                            <button type="button" class="btn-icon js-move-down" title="Переместить ниже" ${index === uiState.draftSchemaFields.length - 1 ? 'disabled style="opacity:0.35;cursor:default;"' : ''}>↓</button>
+                            <button type="button" class="btn-icon danger js-remove-field" title="Удалить поле">✕</button>
+                        </div>
+                    </div>
+                    ${field.type === 'select' ? `
+                        <div class="form-group">
+                            <input type="text" class="form-input js-schema-options" placeholder="Варианты через запятую (например: Хочу, В процессе, Готово)" value="${escapeHtml(field.optionsText || '')}">
+                            <span class="form-hint">Перечисли варианты выбора через запятую</span>
+                        </div>
+                    ` : ''}
+                `;
+
+                card.querySelector('.js-schema-name').addEventListener('input', (e) => {
+                    uiState.draftSchemaFields[index].name = e.target.value;
+                });
+
+                card.querySelector('.js-schema-type').addEventListener('change', (e) => {
+                    uiState.draftSchemaFields[index].type = e.target.value;
+                    if (e.target.value === 'select' && !uiState.draftSchemaFields[index].optionsText) {
+                        uiState.draftSchemaFields[index].optionsText = 'Вариант 1, Вариант 2';
+                    }
+                    renderSchemaEditor();
+                });
+
+                const optInput = card.querySelector('.js-schema-options');
+                if (optInput) {
+                    optInput.addEventListener('input', (e) => {
+                        uiState.draftSchemaFields[index].optionsText = e.target.value;
+                    });
+                }
+
+                card.querySelector('.js-move-up').addEventListener('click', () => {
+                    if (index === 0) return;
+                    const temp = uiState.draftSchemaFields[index - 1];
+                    uiState.draftSchemaFields[index - 1] = uiState.draftSchemaFields[index];
+                    uiState.draftSchemaFields[index] = temp;
+                    renderSchemaEditor();
+                });
+
+                card.querySelector('.js-move-down').addEventListener('click', () => {
+                    if (index >= uiState.draftSchemaFields.length - 1) return;
+                    const temp = uiState.draftSchemaFields[index + 1];
+                    uiState.draftSchemaFields[index + 1] = uiState.draftSchemaFields[index];
+                    uiState.draftSchemaFields[index] = temp;
+                    renderSchemaEditor();
+                });
+
+                card.querySelector('.js-remove-field').addEventListener('click', () => {
+                    uiState.draftSchemaFields.splice(index, 1);
+                    renderSchemaEditor();
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        function saveListForm(e) {
+            e.preventDefault();
+            const icon = document.getElementById('listIconInput').value.trim() || '📌';
+            const name = document.getElementById('listNameInput').value.trim();
+            const description = document.getElementById('listDescInput').value.trim();
+
+            if (!name) {
+                showToast('Укажи название списка');
+                return;
+            }
+
+            // Собираем финальную структуру полей
+            const fields = uiState.draftSchemaFields
+                .filter(f => f.name && f.name.trim() !== '')
+                .map(f => {
+                    const obj = {
+                        id: f.id || generateId('f'),
+                        name: f.name.trim(),
+                        type: f.type
+                    };
+                    if (f.type === 'select') {
+                        obj.options = (f.optionsText || '')
+                            .split(',')
+                            .map(s => s.trim())
+                            .filter(Boolean);
+                    }
+                    return obj;
+                });
+
+            if (uiState.editingListId) {
+                const existing = appData.lists.find(l => l.id === uiState.editingListId);
+                if (existing) {
+                    existing.icon = icon;
+                    existing.name = name;
+                    existing.description = description;
+                    existing.fields = fields;
+                }
+                showToast('Структура списка обновлена');
+            } else {
+                const newList = {
+                    id: generateId('list'),
+                    name,
+                    icon,
+                    description,
+                    fields,
+                    items: []
+                };
+                appData.lists.push(newList);
+                appData.activeListId = newList.id;
+                uiState.activeFilterValue = 'ALL';
+                showToast(`Список «${name}» создан`);
+            }
+
+            saveData();
+            closeModal('listModal');
+            renderAll();
+        }
+
+        function confirmDeleteList() {
+            const list = appData.lists.find(l => l.id === uiState.editingListId);
+            if (!list) return;
+
+            askConfirm(
+                'Удалить весь список?',
+                `Список «${list.name}» и все записи внутри (${list.items.length} шт.) будут удалены безвозвратно.`,
+                () => {
+                    appData.lists = appData.lists.filter(l => l.id !== list.id);
+                    if (appData.activeListId === list.id) {
+                        appData.activeListId = appData.lists[0] ? appData.lists[0].id : null;
+                    }
+                    uiState.activeFilterValue = 'ALL';
+                    saveData();
+                    closeModal('listModal');
+                    renderAll();
+                    showToast('Список удалён');
+                }
+            );
+        }
+
+        // ==========================================================================
+        // Экспорт и Импорт резервной копии в JSON-файл на компьютере
+        // ==========================================================================
+        function exportDataToFile() {
+            try {
+                const payload = JSON.stringify(appData, null, 2);
+                const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateStr = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `moi_katalog_spiskov_${dateStr}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Резервная копия сохранена на компьютер');
+            } catch (err) {
+                console.error('Ошибка экспорта:', err);
+                showToast('Не удалось сохранить файл');
+            }
+        }
+
+        function importDataFromFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result));
+                    if (!parsed || !Array.isArray(parsed.lists)) {
+                        showToast('Файл повреждён или имеет неверный формат');
+                        return;
+                    }
+                    askConfirm(
+                        'Загрузить данные из файла?',
+                        `Будет загружено списков: ${parsed.lists.length}. Текущие списки в браузере будут заменены данными из файла.`,
+                        () => {
+                            appData = parsed;
+                            if (!appData.activeListId && appData.lists[0]) {
+                                appData.activeListId = appData.lists[0].id;
+                            }
+                            uiState.searchQuery = '';
+                            uiState.activeFilterValue = 'ALL';
+                            document.getElementById('searchInput').value = '';
+                            saveData();
+                            renderAll();
+                            showToast('Данные успешно загружены из файла');
+                        }
+                    );
+                } catch (err) {
+                    console.error('Ошибка импорта:', err);
+                    showToast('Не удалось прочитать JSON-файл');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        // ==========================================================================
+        // Привязка всех событий и запуск приложения
+        // ==========================================================================
+        function initEventListeners() {
+            // Переключение темы
+            document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+            // Мобильное меню
+            document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+            document.getElementById('sidebarOverlay').addEventListener('click', closeMobileSidebar);
+
+            // Кнопки создания и редактирования
+            document.getElementById('createListBtn').addEventListener('click', () => {
+                closeMobileSidebar();
+                openListModal(null);
+            });
+            document.getElementById('editSchemaBtn').addEventListener('click', () => {
+                const list = getActiveList();
+                if (list) openListModal(list.id);
+            });
+            document.getElementById('addItemBtn').addEventListener('click', () => openItemModal(null));
+
+            // Формы
+            document.getElementById('itemForm').addEventListener('submit', saveItemForm);
+            document.getElementById('deleteItemFromModalBtn').addEventListener('click', () => {
+                if (uiState.editingItemId) confirmDeleteItem(uiState.editingItemId);
+            });
+
+            document.getElementById('listForm').addEventListener('submit', saveListForm);
+            document.getElementById('addSchemaFieldBtn').addEventListener('click', () => {
+                uiState.draftSchemaFields.push({
+                    id: generateId('f'),
+                    name: '',
+                    type: 'text',
+                    optionsText: ''
+                });
+                renderSchemaEditor();
+            });
+            document.getElementById('deleteListBtn').addEventListener('click', confirmDeleteList);
+
+            // Поиск, фильтры, сортировка, виды
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                uiState.searchQuery = e.target.value;
+                renderFiltersAndStats();
+                renderContent();
+            });
+
+            document.getElementById('hideDoneCheckbox').addEventListener('change', (e) => {
+                uiState.hideDone = e.target.checked;
+                renderFiltersAndStats();
+                renderContent();
+            });
+
+            document.getElementById('sortSelect').addEventListener('change', (e) => {
+                uiState.sortBy = e.target.value;
+                renderContent();
+            });
+
+            document.getElementById('viewTableBtn').addEventListener('click', () => {
+                appData.viewMode = 'table';
+                saveData();
+                renderViewSwitcher();
+                renderContent();
+            });
+
+            document.getElementById('viewCardsBtn').addEventListener('click', () => {
+                appData.viewMode = 'cards';
+                saveData();
+                renderViewSwitcher();
+                renderContent();
+            });
+
+            // Экспорт / Импорт / Справка
+            document.getElementById('exportBtn').addEventListener('click', exportDataToFile);
+            document.getElementById('importBtn').addEventListener('click', () => {
+                const input = document.getElementById('importFileInput');
+                input.value = '';
+                input.click();
+            });
+            document.getElementById('importFileInput').addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    importDataFromFile(e.target.files[0]);
+                }
+            });
+            document.getElementById('helpBtn').addEventListener('click', () => openModal('helpModal'));
+
+            // Модальное окно подтверждения
+            document.getElementById('confirmOkBtn').addEventListener('click', () => {
+                const cb = uiState.confirmCallback;
+                uiState.confirmCallback = null;
+                closeModal('confirmModal');
+                if (typeof cb === 'function') cb();
+            });
+
+            // Закрытие модальных окон по кнопкам, клику по фону и клавише Esc
+            document.querySelectorAll('[data-close-modal]').forEach(btn => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+            });
+
+            document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+                backdrop.addEventListener('click', (e) => {
+                    if (e.target === backdrop) closeModal(backdrop.id);
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal-backdrop.open').forEach(m => closeModal(m.id));
+                    closeMobileSidebar();
+                }
+            });
+        }
+
+        // Безопасная инициализация после загрузки DOM
+        function startApp() {
+            initTheme();
+            initEventListeners();
+            renderAll();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', startApp);
+        } else {
+            startApp();
+        }
+    </script>
+</body>
+</html>
